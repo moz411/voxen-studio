@@ -1,6 +1,6 @@
-const CACHE='shaders-v7';
-const SHELL=['./','./index.html','./style.css?v=6','./src/main.js?v=7','./src/ai.js?v=7','./src/presets.js','./manifest.webmanifest','./icons/icon.svg','./icons/maskable.svg'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL))));
+const CACHE='shaders-v8';
+const SHELL=['./','./index.html','./style.css?v=8','./src/main.js?v=8','./src/ai.js?v=8','./src/presets.js?v=8','./manifest.webmanifest','./icons/icon.svg','./icons/maskable.svg'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('shaders-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
  const request=event.request;

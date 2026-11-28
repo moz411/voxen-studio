@@ -1,5 +1,5 @@
-import { initAI } from './ai.js?v=7';
-import { DEFAULT_SHADER, PLASMA_SHADER } from './presets.js';
+import { initAI } from './ai.js?v=8';
+import { DEFAULT_SHADER, PLASMA_SHADER } from './presets.js?v=8';
 
 const $ = id => document.getElementById(id);
 const source = $('source'), status = $('status'), errors = $('errors'), canvas = $('canvas');
@@ -8,8 +8,10 @@ const builtin = { 'Cosmic Vortex': DEFAULT_SHADER, 'Plasma': PLASMA_SHADER };
 let saved;
 try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); if (!saved || Array.isArray(saved) || typeof saved !== 'object') saved = {}; }
 catch { saved = {}; }
-let name = 'Cosmic Vortex';
-source.value = DEFAULT_SHADER;
+const NEUTRAL = 'precision highp float;\nuniform vec2 iResolution;\nuniform float iTime;\nout vec4 fragColor;\nvoid main(){fragColor=vec4(vec3(0.18),1.0);}';
+builtin['Untitled']=NEUTRAL;
+let name = 'Untitled';
+source.value = NEUTRAL;
 function options() {
   const all = { ...builtin, ...saved };
   $('presets').replaceChildren(...Object.keys(all).map(key => {
@@ -20,7 +22,7 @@ function options() {
 function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (error) { alert('Local storage unavailable: ' + error.message); } }
 options();
 $('presets').onchange = event => { name = event.target.value; source.value = saved[name] ?? builtin[name]; compile(); };
-$('new').onclick = () => { name = 'Untitled'; source.value = DEFAULT_SHADER; options(); compile(); };
+$('new').onclick = () => { name = 'Untitled'; source.value = NEUTRAL; options(); compile(); };
 $('save').onclick = () => { const choice = prompt('Shader name', name); if (!choice?.trim()) return; name = choice.trim(); saved[name] = source.value; persist(); options(); };
 $('export').onclick = () => {
   const payload = JSON.stringify({ format:'voxen-studio/v1', name, target:'fragment-webgl2', source:source.value }, null, 2);
@@ -42,7 +44,7 @@ $('file').onchange = async event => {
 
 const gl = canvas.getContext('webgl2', {antialias:false, alpha:false});
 let program = null, positionBuffer = null, uniforms = {}, positionLocation = -1;
-let elapsed = 0, previous = performance.now(), paused = false, speed = 1;
+let elapsed = 0, previous = performance.now(), paused = true, speed = 1;
 $('speed').oninput = event => { speed = Number(event.target.value); $('speed-value').textContent = speed.toFixed(1) + '×'; };
 $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; };
 $('reset').onclick = () => { elapsed = 0; };
@@ -87,7 +89,17 @@ source.addEventListener('keydown', e => {
   source.dispatchEvent(new Event('input'));
 });
 compile();
-initAI({source,errors,compile});
+$('pause').textContent='Resume';
+let step=0;
+function showStep(n){step=Math.max(0,Math.min(4,n));document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=Number(p.dataset.panel)!==step);document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.step)===step?'step':'false'));$('prev-step').disabled=step===0;$('next-step').disabled=step===4;}
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.step)));
+$('prev-step').onclick=()=>showStep(step-1);$('next-step').onclick=()=>showStep(step+1);showStep(0);
+function configure(){const texture=$('mode').value==='Texture';const projections=texture?['UV']:['360°','Plane','MR surface'];const kinds=texture?['Procedural','Organic','Geometric']:['Procedural','Fractal','Raymarching','Gradient'];for(const [id,values] of [['projection',projections],['kind',kinds]]){$(id).replaceChildren(...values.map(v=>new Option(v,v)));}$('seamless-label').hidden=!texture;}
+$('mode').onchange=configure;configure();
+$('animation').onchange=()=>{paused=$('animation').value==='None';elapsed=0;$('pause').textContent=paused?'Resume':'Pause';};
+function configuration(){return Object.fromEntries(['mode','projection','kind','palette','style','animation'].map(id=>[id,$(id).value]).concat([['seamless',$('mode').value==='Texture'&&$('seamless').checked]]));}
+$('export-glsl').onclick=()=>{const url=URL.createObjectURL(new Blob(['#version 300 es\n'+source.value.replace(/^\s*#version[^\n]*\n/, '')],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name+'.glsl';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+initAI({source,errors,compile,configuration,onSuccess:()=>showStep(3)});
 function frame(now) {
   if (!gl) return;
   const delta = Math.min((now - previous) / 1000, .1); previous = now;

@@ -1,3 +1,4 @@
+import { initAI } from './ai.js';
 import { DEFAULT_SHADER, PLASMA_SHADER } from './presets.js';
 
 const $ = id => document.getElementById(id);
@@ -86,6 +87,7 @@ source.addEventListener('keydown', e => {
   source.dispatchEvent(new Event('input'));
 });
 compile();
+initAI({source,errors,compile});
 function frame(now) {
   if (!gl) return;
   const delta = Math.min((now - previous) / 1000, .1); previous = now;

@@ -9,7 +9,10 @@ Lightweight, local-first GLSL shader playground for Voxen / Meta Quest 3 experim
 - Editable shader source and compiler diagnostics
 - Built-in vortex and plasma presets
 - Local browser persistence and JSON import/export
-- No login, API server, database, cloud keys or dependencies
+- No login, API server, database or dependencies
+
+## AI assistant (BYOK)
+Enter your own OpenAI API key and prompt. Requests go directly to the OpenAI Responses API from your browser. The key is not persisted by the application; browser JavaScript can access it, so use a dedicated restricted key and revoke it after use if needed. API billing is separate from ChatGPT subscriptions. Generate, modify or repair shaders. No backend is required; browser CORS and API access must permit requests.
 
 ## Run
 

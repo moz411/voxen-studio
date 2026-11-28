@@ -108,3 +108,17 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+const fullscreenButton = $('fullscreen');
+const fullscreenExit = $('fullscreen-exit');
+function exitFallback(){canvas.classList.remove('shader-fullscreen');fullscreenExit.hidden=true;fullscreenButton.textContent='Fullscreen';}
+fullscreenExit.onclick=exitFallback;
+fullscreenButton.onclick=async()=>{
+ if(document.fullscreenElement){await document.exitFullscreen();return;}
+ if(canvas.classList.contains('shader-fullscreen')){exitFallback();return;}
+ try{if(!canvas.requestFullscreen)throw Error('Unsupported');await canvas.requestFullscreen();}
+ catch{canvas.classList.add('shader-fullscreen');fullscreenExit.hidden=false;fullscreenButton.textContent='Exit fullscreen';}
+};
+document.addEventListener('fullscreenchange',()=>{fullscreenButton.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')exitFallback();});
+canvas.addEventListener('dblclick',()=>{if(document.fullscreenElement===canvas)document.exitFullscreen();else if(canvas.classList.contains('shader-fullscreen'))exitFallback();});

@@ -1,6 +1,8 @@
-# Voxen Studio
+# Shaders
 
 Lightweight, local-first GLSL shader playground for Voxen / Meta Quest 3 experimentation.
+
+**Live application:** https://mylab33.github.io/shaders/
 
 ## MVP
 - Live WebGL2 fragment preview (GLSL ES 3.0)

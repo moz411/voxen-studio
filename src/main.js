@@ -122,3 +122,18 @@ fullscreenButton.onclick=async()=>{
 document.addEventListener('fullscreenchange',()=>{fullscreenButton.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')exitFallback();});
 canvas.addEventListener('dblclick',()=>{if(document.fullscreenElement===canvas)document.exitFullscreen();else if(canvas.classList.contains('shader-fullscreen'))exitFallback();});
+
+let installPrompt;
+const installButton = $('install-app');
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();installPrompt=event;installButton.hidden=false;
+});
+installButton.onclick=async()=>{
+ if(!installPrompt)return;
+ const prompt=installPrompt;installPrompt=undefined;installButton.hidden=true;
+ try{await prompt.prompt();await prompt.userChoice;}catch(error){console.warn('Install prompt:',error);}
+};
+window.addEventListener('appinstalled',()=>{installPrompt=undefined;installButton.hidden=true;});
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline setup failed:',error));
+}

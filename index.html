@@ -10,6 +10,14 @@
 <main>
  <section class="editor">
   <div class="toolbar"><select id="presets" aria-label="Shader presets"></select><button id="new">New</button><button id="save">Save locally</button><button id="import">Import</button><button id="export">Export</button><input id="file" type="file" accept=".json,.glsl,.frag,.txt" hidden></div>
+  <div class="ai-panel" aria-label="AI shader generator">
+   <div class="ai-heading"><strong>AI shader assistant</strong><span id="ai-connection">Checking AI service…</span></div>
+   <div class="ai-controls"><a id="chatgpt-login" href="/auth/openai" data-oai-siwc-button hidden>Continue with ChatGPT</a><button id="ai-logout" hidden>Sign out</button><label for="ai-model">Model</label><select id="ai-model" aria-label="AI model"></select></div>
+   <label for="ai-prompt">Describe the shader you want</label>
+   <textarea id="ai-prompt" rows="3" placeholder="An animated electric nebula with cyan lightning and violet clouds…"></textarea>
+   <div class="ai-actions"><button id="ai-generate" disabled>Generate shader</button><button id="ai-repair" disabled>Repair compiler errors</button><span id="ai-status" role="status"></span></div>
+   <div class="hint">AI replaces the editor source after confirmation; save locally to keep it.</div>
+  </div>
   <label for="source">Fragment shader</label>
   <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="GLSL source"></textarea>
   <pre id="errors" role="status"></pre>

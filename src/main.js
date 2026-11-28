@@ -1,4 +1,5 @@
 import { DEFAULT_SHADER, PLASMA_SHADER } from './presets.js';
+import { initAI } from './ai.js';
 
 const $ = id => document.getElementById(id);
 const source = $('source'), status = $('status'), errors = $('errors'), canvas = $('canvas');
@@ -86,6 +87,11 @@ source.addEventListener('keydown', e => {
   source.dispatchEvent(new Event('input'));
 });
 compile();
+initAI({
+  getSource: () => source.value,
+  getErrors: () => errors.textContent,
+  applySource: shader => { source.value = shader; compile(); }
+});
 function frame(now) {
   if (!gl) return;
   const delta = Math.min((now - previous) / 1000, .1); previous = now;

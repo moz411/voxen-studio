@@ -20,11 +20,12 @@ The editor remains fully usable. The AI panel reports that the backend is unavai
 
 ```sh
 export OPENAI_API_KEY='YOUR_SERVER_SIDE_OPENAI_API_KEY'
+export ALLOW_ANONYMOUS_AI=true  # local/trusted testing only
 docker compose up --build -d
 # http://localhost:8080
 ```
 
-The default example allows any web visitor to use the server's API key. **Do not expose an unauthenticated API-key backend to the public internet**: add an external authentication gateway, per-user rate limiting and quotas, or configure SSO below. Restrict access during initial testing.
+Anonymous AI usage is **disabled by default**. Set `ALLOW_ANONYMOUS_AI=true` only for local/trusted testing. **Never expose this mode to the public internet**. For public access configure SSO and add per-user rate limiting and quotas.
 
 ## Optional OpenAI / ChatGPT SSO
 

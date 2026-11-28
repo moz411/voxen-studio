@@ -1,4 +1,4 @@
-import { initAI } from './ai.js?v=3';
+import { initAI } from './ai.js?v=6';
 import { DEFAULT_SHADER, PLASMA_SHADER } from './presets.js';
 
 const $ = id => document.getElementById(id);

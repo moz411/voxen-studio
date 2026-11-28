@@ -10,6 +10,13 @@
 <main>
  <section class="editor">
   <div class="toolbar"><select id="presets" aria-label="Shader presets"></select><button id="new">New</button><button id="save">Save locally</button><button id="import">Import</button><button id="export">Export</button><input id="file" type="file" accept=".json,.glsl,.frag,.txt" hidden></div>
+  <details class="ai-panel" open><summary>AI Shader Assistant</summary>
+  <label for="ai-key">OpenAI API key (session only)</label><input id="ai-key" type="password" autocomplete="off" placeholder="sk-proj-...">
+  <small>Browser keys are exposed to JavaScript. Use a restricted key. <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Create API key</a></small>
+  <label for="ai-model">Model</label><input id="ai-model" value="gpt-5-mini">
+  <label for="ai-prompt">Prompt</label><textarea id="ai-prompt" rows="3" placeholder="Animated cosmic nebula..."></textarea>
+  <div class="toolbar"><button id="ai-generate">Generate</button><button id="ai-edit">Modify current shader</button><button id="ai-repair">Repair GLSL</button><button id="ai-clear">Clear key</button></div><span id="ai-status" role="status"></span>
+  </details>
   <label for="source">Fragment shader</label>
   <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="GLSL source"></textarea>
   <pre id="errors" role="status"></pre>

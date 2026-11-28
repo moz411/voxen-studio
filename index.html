@@ -29,7 +29,7 @@
   <details class="ai-panel" open><summary>AI Shader Assistant</summary><div class="ai-body">
   <div class="toolbar"><span id="key-state">Not connected</span><button id="key-connect">Connect / change key</button></div>
   <small>Browser keys are exposed to JavaScript. Use a restricted key. <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Create API key</a></small>
-  <label for="ai-model">Model</label><input id="ai-model" value="gpt-5-mini">
+  <label for="ai-model">Model</label><select id="ai-model"><option value="gpt-6-luna">GPT-6 Luna — Economy</option><option value="gpt-6.1-terra">GPT-6.1 Terra — Standard</option><option value="gpt-6.2-sol" selected>GPT-6.2 Sol — Balanced</option><option value="gpt-6.2-astra">GPT-6.2 Astra — Max quality</option></select><label for="ai-effort">Reasoning effort</label><select id="ai-effort"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="xhigh">Extra high</option></select><small>Up to 3 API calls per generation if compilation fails.</small>
   <label for="ai-prompt">Prompt</label><textarea id="ai-prompt" rows="3" placeholder="Animated cosmic nebula..."></textarea>
   <div class="toolbar"><button id="ai-generate">Generate</button><button id="ai-edit">Modify current shader</button><button id="ai-repair">Repair GLSL</button><button id="ai-clear">Clear key</button><button id="ai-test">Test API key</button></div><span id="ai-status" role="status" aria-live="polite">Enter your API key and a prompt.</span></div>
   </details>
@@ -43,6 +43,6 @@
   <div class="hint">Live preview · Last valid shader remains visible on compile failure · No server-side storage</div>
  </section>
 </main>
-<script type="module" src="./src/main.js?v=6"></script>
+<script type="module" src="./src/main.js?v=7"></script>
 </body>
 </html>

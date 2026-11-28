@@ -17,6 +17,7 @@ const issuer = 'https://auth.openai.com';
 
 if (CLIENT_ID && !SESSION_SECRET) throw new Error('SESSION_SECRET must be set with OPENAI_CLIENT_ID');
 if (CLIENT_ID && !OPENAI_API_KEY) console.warn('SSO identity is enabled but generation requires OPENAI_API_KEY.');
+if (OPENAI_API_KEY && !SSO && process.env.ALLOW_ANONYMOUS_AI !== 'true') console.warn('Anonymous AI generation is disabled unless ALLOW_ANONYMOUS_AI=true.');
 const b64 = data => Buffer.from(data).toString('base64url');
 const rand = () => b64(crypto.randomBytes(32));
 const hash = data => b64(crypto.createHash('sha256').update(data).digest());
@@ -101,6 +102,7 @@ function cleanShader(text) {
 }
 async function generate(req,res) {
   if (!OPENAI_API_KEY) return send(res,503,{error:'AI API key is not configured'});
+  if (!SSO && process.env.ALLOW_ANONYMOUS_AI !== 'true') return send(res,403,{error:'Anonymous AI is disabled; set ALLOW_ANONYMOUS_AI=true for trusted local testing'});
   if (SSO && !session(req)) return send(res,401,{error:'Sign in with ChatGPT first'});
   if (!sameOrigin(req)) return send(res,403,{error:'Cross-origin request rejected'});
   if (Number(req.headers['content-length'] || 0)>50000) return send(res,413,{error:'Request too large'});
@@ -145,7 +147,7 @@ export function handler(req,res) {
   const url = new URL(req.url,'http://localhost');
   if (req.method==='GET' && url.pathname==='/api/ai/session') {
     const s=session(req);
-    return send(res,200,{available:!!OPENAI_API_KEY,authenticated:SSO?!!s:!!OPENAI_API_KEY,ssoConfigured:SSO,email:s?.email||'',models:OPENAI_API_KEY?MODELS:[]});
+    return send(res,200,{available:!!OPENAI_API_KEY && (SSO || process.env.ALLOW_ANONYMOUS_AI === 'true'),authenticated:SSO?!!s:(!!OPENAI_API_KEY && process.env.ALLOW_ANONYMOUS_AI === 'true'),ssoConfigured:SSO,email:s?.email||'',models:OPENAI_API_KEY?MODELS:[]});
   }
   if (req.method==='GET' && url.pathname==='/auth/openai') return begin(req,res);
   if (req.method==='GET' && url.pathname==='/auth/openai/callback') return finish(req,res,url);

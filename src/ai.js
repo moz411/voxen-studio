@@ -4,15 +4,40 @@ export function initAI({source,errors,compile}) {
  const status = $('ai-status');
  let busy = false;
  let controller;
+ let apiKey='';
+ const dialog=$('key-dialog'), form=$('key-form'), password=$('key-password');
+ function setKey(value){apiKey=value;$('key-state').textContent=value?'API key loaded':'Not connected';}
+ function openKey(){password.value='';$('key-message').textContent='';if(!dialog.open)dialog.showModal();}
+ $('key-connect').onclick=openKey;
+ $('key-skip').onclick=()=>{password.value='';dialog.close();};
+ dialog.addEventListener('cancel',()=>{password.value='';});
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const value=password.value.trim();
+  if(!value)return;
+  setKey(value);
+  if($('key-remember').checked && 'PasswordCredential' in window && navigator.credentials?.store){
+   try{await navigator.credentials.store(new PasswordCredential({id:'OpenAI API',password:value,name:'Shaders'}));}
+   catch{ /* Browser may decline credential storage. */ }
+  }
+  password.value='';dialog.close();report('API key loaded. Enter a prompt or test the connection.');
+ });
+ openKey();
+ if('PasswordCredential' in window && navigator.credentials?.get){
+  navigator.credentials.get({password:true,mediation:'optional'}).then(credential=>{
+   if(credential?.type==='password' && dialog.open && !password.value && !apiKey)password.value=credential.password;
+  }).catch(()=>{});
+ }
  function report(message,error=false){status.textContent=message;status.dataset.error=String(error);}
  $('ai-test').onclick=()=>run('test');
  buttons.push($('ai-test'));
- $('ai-clear').onclick = () => { $('ai-key').value = ''; controller?.abort(); status.textContent = 'Key cleared.'; };
+ $('ai-clear').onclick = () => { setKey(''); password.value=''; controller?.abort(); status.textContent = 'Key cleared.'; };
  async function run(mode) {
   if (busy) return;
-  const key = $('ai-key').value.trim(), model = $('ai-model').value.trim(), prompt = $('ai-prompt').value.trim();
+  const key = apiKey, model = $('ai-model').value.trim(), prompt = $('ai-prompt').value.trim();
   if(mode==='repair') compile();
   const previous = source.value, diagnostics = errors.textContent;
+  if(!key){openKey();return;}
   if (!key || !model || (!['repair','test'].includes(mode) && !prompt) || (mode === 'repair' && !diagnostics.trim())) {
    report(!key?'Paste an OpenAI API key first.':!model?'Enter a model.':mode==='repair'?'No GLSL compiler errors to repair.':'Enter a prompt.',true); return;
   }

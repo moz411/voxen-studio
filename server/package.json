@@ -1,0 +1,13 @@
+{
+  "name": "voxen-studio-ai-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "jose": "^6.0.0"
+  }
+}

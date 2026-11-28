@@ -1,5 +1,5 @@
-import { initAI } from './ai.js?v=8';
-import { DEFAULT_SHADER, PLASMA_SHADER } from './presets.js?v=8';
+import { initAI } from './ai.js?v=9';
+import { DEFAULT_SHADER, PLASMA_SHADER } from './presets.js?v=9';
 
 const $ = id => document.getElementById(id);
 const source = $('source'), status = $('status'), errors = $('errors'), canvas = $('canvas');
@@ -94,7 +94,7 @@ let step=0;
 function showStep(n){step=Math.max(0,Math.min(4,n));document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=Number(p.dataset.panel)!==step);document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.step)===step?'step':'false'));$('prev-step').disabled=step===0;$('next-step').disabled=step===4;}
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.step)));
 $('prev-step').onclick=()=>showStep(step-1);$('next-step').onclick=()=>showStep(step+1);showStep(0);
-function configure(){const texture=$('mode').value==='Texture';const projections=texture?['UV']:['360°','Plane','MR surface'];const kinds=texture?['Procedural','Organic','Geometric']:['Procedural','Fractal','Raymarching','Gradient'];for(const [id,values] of [['projection',projections],['kind',kinds]]){$(id).replaceChildren(...values.map(v=>new Option(v,v)));}$('seamless-label').hidden=!texture;}
+function configure(){const texture=$('mode').value==='Texture';const projections=texture?['UV']:['360°','Plane','MR surface'];const kinds=texture?['Procedural','Organic','Geometric']:['Procedural','Fractal','Raymarching','Gradient'];for(const [id,values] of [['projection',projections],['kind',kinds]]){$(id).replaceChildren(...values.map(v=>new Option(v,v)));}$('seamless-label').hidden=!texture;$('reference-panel').hidden=!texture;}
 $('mode').onchange=configure;configure();
 $('animation').onchange=()=>{paused=$('animation').value==='None';elapsed=0;$('pause').textContent=paused?'Resume':'Pause';};
 function configuration(){return Object.fromEntries(['mode','projection','kind','palette','style','animation'].map(id=>[id,$(id).value]).concat([['seamless',$('mode').value==='Texture'&&$('seamless').checked]]));}

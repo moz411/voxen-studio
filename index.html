@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="fr"><head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0c101b">
-<title>ShaderLab · Alphabet Studio</title>
+<title>ShaderLab · Material Studio</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=alpha2">
+<link rel="stylesheet" href="./style.css?v=alpha3">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.181.2/build/three.module.js",
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.181.2/examples/jsm/",
@@ -13,76 +13,76 @@
 "jszip":"https://esm.sh/jszip@3.10.1"}}
 </script>
 </head><body>
-<header><strong>◈ ShaderLab</strong><span>Alphabet Studio · Voxen / Quest 3</span>
-<div class="grow"></div><span id="status" role="status">Initialisation…</span>
-<button id="key-connect" type="button">OpenAI</button><button id="install-app" hidden>Installer</button></header>
+<header><strong>◈ ShaderLab</strong><span>Material Studio · Voxen / Quest 3</span>
+<div class="grow"></div><span id="status" role="status">Initializing…</span>
+<button id="key-connect" type="button">OpenAI</button><button id="install-app" hidden>Install</button></header>
 <dialog id="key-dialog" aria-labelledby="key-title"><form id="key-form" method="dialog">
-<h2 id="key-title">Connecter OpenAI</h2><p>Une clé API personnelle est nécessaire pour générer du GLSL avec OpenAI. Vous pouvez continuer sans IA.</p>
+<h2 id="key-title">Connect OpenAI</h2><p>A personal API key is required to generate GLSL with OpenAI. You can continue without AI.</p>
 <input id="key-account" name="username" value="OpenAI API" autocomplete="username" readonly hidden>
-<label>Clé API <input id="key-password" name="password" autocomplete="current-password" type="password" required placeholder="sk-..." spellcheck="false"></label>
-<label class="check"><input id="key-remember" type="checkbox" checked> Proposer l'enregistrement au navigateur</label>
-<small>Clé transmise directement à l'API depuis votre navigateur, sans backend. Utilisez une clé restreinte.</small>
-<div class="toolbar"><button type="submit">Connecter</button><button type="button" id="key-skip">Continuer sans IA</button></div><p id="key-message" role="status"></p></form></dialog>
+<label>API key <input id="key-password" name="password" autocomplete="current-password" type="password" required placeholder="sk-..." spellcheck="false"></label>
+<label class="check"><input id="key-remember" type="checkbox" checked> Offer to save in browser</label>
+<small>Key sent directly to the API from your browser, without a backend. Use a restricted key.</small>
+<div class="toolbar"><button type="submit">Connect</button><button type="button" id="key-skip">Continue without AI</button></div><p id="key-message" role="status"></p></form></dialog>
 <main><section class="editor">
-<div class="toolbar"><label>Création <select id="creation-mode"><option value="alphabet">Alphabet</option><option value="texture">Texture</option></select></label></div><nav id="steps" aria-label="Création"><button data-step="0">1 · Alphabet</button><button data-step="1">2 · Texture</button>
+<div class="toolbar"><label>Creation <select id="creation-mode"><option value="texture">Texture</option><option value="alphabet">Alphabet</option></select></label></div><nav id="steps" aria-label="Creation"><button data-step="0">1 · Alphabet</button><button data-step="1">2 · Texture</button>
 <button data-step="2">3 · Extrusion</button><button data-step="3">4 · Refine</button><button data-step="4">5 · Export</button></nav>
-<section class="step-panel" data-panel="0"><h2>Alphabet complet <span id="glyph-count">62 glyphes</span></h2>
-<label>Police <select id="font-family"></select></label>
-<label>Import de police TTF / OTF / WOFF<input id="font-upload" type="file" accept=".ttf,.otf,.woff,font/ttf,font/otf"></label>
-<label>Graisse <select id="font-weight"><option value="400">Regular 400</option><option value="700">Bold 700</option></select></label>
-<label class="check"><input id="font-italic" type="checkbox"> Italique</label>
-<label class="check"><input id="extra-accents" type="checkbox"> Accents (Latin étendu)</label>
-<label class="check"><input id="extra-punctuation" type="checkbox"> Ponctuation</label>
-<label>Caractères supplémentaires <input id="custom-chars" placeholder="ñ ¡ ¿ ß …"></label>
-<p class="subtle">A–Z, a–z, 0–9 : toujours présents. Géométrie issue des contours de la police.</p></section>
-<section class="step-panel" data-panel="1" hidden><h2>Texture commune</h2><div id="texture-options" hidden><label>Support <select id="texture-shape"><option>Plane</option><option>Sphere</option><option>Cube</option><option>Cylinder</option></select></label><label class="check"><input id="seamless" type="checkbox"> Seamless (demande IA)</label></div><label>Importer un matériau <input id="material-file" type="file" accept=".zip,.vxmat,.glsl"></label>
-<label>Palette <select id="palette"><option>Neutral</option><option>Warm</option><option>Cool</option><option>Monochrome</option><option>Vibrant</option></select></label>
+<section class="step-panel" data-panel="0"><h2>Full alphabet <span id="glyph-count">62 glyphs</span></h2>
+<label>Font <select id="font-family"></select></label>
+<label>Import font TTF / OTF / WOFF<input id="font-upload" type="file" accept=".ttf,.otf,.woff,font/ttf,font/otf"></label>
+<label>Weight <select id="font-weight"><option value="400">Regular 400</option><option value="700">Bold 700</option></select></label>
+<label class="check"><input id="font-italic" type="checkbox"> Italic</label>
+<label class="check"><input id="extra-accents" type="checkbox"> Accents (Extended Latin)</label>
+<label class="check"><input id="extra-punctuation" type="checkbox"> Punctuation</label>
+<label>Additional characters <input id="custom-chars" placeholder="ñ ¡ ¿ ß …"></label>
+<p class="subtle">A–Z, a–z, 0–9 : always included. Geometry follows font outlines.</p></section>
+<section class="step-panel" data-panel="1" hidden><h2 id="material-heading">Texture</h2><div id="texture-options" hidden><label>Preview shape <select id="texture-shape"><option>Plane</option><option>Sphere</option><option>Cube</option><option>Cylinder</option></select></label><label class="check"><input id="seamless" type="checkbox"> Seamless (AI instruction)</label></div><label>Import material <input id="material-file" type="file" accept=".zip,.vxmat,.glsl"></label>
+<div id="texture-editor" style="display:grid;gap:13px"><label>Base color <input id="base-color" type="color" value="#bcbcbc"></label><label>Palette <select id="palette"><option>Neutral</option><option>Warm</option><option>Cool</option><option>Monochrome</option><option>Vibrant</option></select></label>
 <label>Style <select id="texture-style"><option>Neutral</option><option>Organic</option><option>Geometric</option><option>Metallic</option><option>Neon</option><option>Stone</option></select></label>
-<label>Échelle UV <input id="texture-scale" type="range" min=".1" max="8" step=".1" value="1"><output id="texture-scale-value">1.0</output></label>
+<label>UV scale <input id="texture-scale" type="range" min=".1" max="8" step=".1" value="1"><output id="texture-scale-value">1.0</output></label>
 <label>Animation <select id="animation"><option>None</option><option>Slow</option><option>Dynamic</option></select></label>
-<label>Vitesse <input id="speed" type="range" min="0" max="3" step=".1" value="1"><output id="speed-value">1.0×</output></label>
-<label>Image de référence <input id="reference-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
-<div class="image-ref"><img id="reference-preview" hidden alt="Référence"><button id="reference-clear" hidden type="button">Supprimer l'image</button></div>
-<small id="reference-status">Facultatif, envoyé seulement lors de la génération OpenAI.</small>
-<label>Direction artistique <textarea id="ai-prompt" rows="4" placeholder="Décris la matière, ses couleurs, ses reliefs visuels…"></textarea></label>
-<button id="ai-generate">Générer le matériau GLSL</button>
-<details><summary>Avancé · GLSL, compilation à chaud</summary><label>Source du matériau <textarea id="source" rows="12" spellcheck="false"></textarea></label>
-<pre id="errors" role="status"></pre><button id="ai-repair">Corriger le GLSL avec OpenAI</button></details>
-<details><summary>Réglages OpenAI</summary>
-<label>Modèle <select id="ai-model"><option value="gpt-5.1">gpt-5.1</option><option value="gpt-5-mini">gpt-5-mini</option><option value="gpt-5">gpt-5</option></select></label>
+<label>Speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"><output id="speed-value">1.0×</output></label>
+<label>Reference image <input id="reference-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<div class="image-ref"><img id="reference-preview" hidden alt="Reference"><button id="reference-clear" hidden type="button">Remove image</button></div>
+<small id="reference-status">Optional, sent only during OpenAI generation.</small>
+<label>Art direction <textarea id="ai-prompt" rows="4" placeholder="Describe the material, colors and visual relief…"></textarea></label>
+<button id="ai-generate">Generate GLSL material</button>
+<details><summary>Advanced · live GLSL compilation</summary><label>Material source <textarea id="source" rows="12" spellcheck="false"></textarea></label>
+<pre id="errors" role="status"></pre><button id="ai-repair">Repair GLSL with OpenAI</button></details>
+<details><summary>OpenAI settings</summary>
+<label>Model <select id="ai-model"><option value="gpt-5.1">gpt-5.1</option><option value="gpt-5-mini">gpt-5-mini</option><option value="gpt-5">gpt-5</option></select></label>
 <label>Effort <select id="ai-effort"><option>low</option><option selected>medium</option><option>high</option></select></label>
-<div class="toolbar"><button id="ai-test">Tester la clé</button><button id="ai-clear">Déconnecter</button></div></details></section>
-<section class="step-panel" data-panel="2" hidden><h2>Géométrie réelle</h2>
+<div class="toolbar"><button id="ai-test">Test key</button><button id="ai-clear">Disconnect</button></div></details></div></section>
+<section class="step-panel" data-panel="2" hidden><h2>Real geometry</h2>
 <label>Extrusion <select id="extrusion"><option>Flat</option><option>Linear</option><option>Bevel</option><option>Inflated</option><option>Twist</option><option>Outline</option></select></label>
-<div class="parameters"><label data-for="depth">Profondeur <input id="depth" type="number" min=".001" max="2" step=".01" value=".24"></label>
-<label data-for="bevel">Biseau <input id="bevel" type="number" min="0" max=".2" step=".005" value=".04"></label>
-<label data-for="radius">Rayon <input id="radius" type="number" min=".002" max=".4" step=".005" value=".06"></label>
+<div class="parameters"><label data-for="depth">Depth <input id="depth" type="number" min=".001" max="2" step=".01" value=".24"></label>
+<label data-for="bevel">Bevel <input id="bevel" type="number" min="0" max=".2" step=".005" value=".04"></label>
+<label data-for="radius">Radius <input id="radius" type="number" min=".002" max=".4" step=".005" value=".06"></label>
 <label data-for="segments">Segments <input id="segments" type="number" min="2" max="32" step="1" value="8"></label>
-<label data-for="twist">Torsion (°) <input id="twist" type="number" min="-720" max="720" step="15" value="90"></label></div>
-<h3>Couleurs de secours GLB / teintes des faces</h3><div class="colors">
-<label>Avant<input id="front" type="color" value="#bcbcbc"></label>
-<label>Arrière<input id="back" type="color" value="#888888"></label>
-<label>Latéral<input id="side" type="color" value="#777777"></label></div></section>
+<label data-for="twist">Twist (°) <input id="twist" type="number" min="-720" max="720" step="15" value="90"></label></div>
+<h3>GLB fallback face colors</h3><div class="colors">
+<label>Front<input id="front" type="color" value="#bcbcbc"></label>
+<label>Back<input id="back" type="color" value="#888888"></label>
+<label>Side<input id="side" type="color" value="#777777"></label></div></section>
 <section class="step-panel" data-panel="3" hidden><h2>Refine</h2>
-<p class="subtle">Sélectionne un caractère dans la grille. Le matériau reste commun à l'alphabet.</p>
-<label>Affiner par prompt<textarea id="refine-prompt" rows="4" placeholder="Conserve le matériau, mais ajoute des veines dorées fines…"></textarea></label>
-<button id="ai-edit">Appliquer la variation OpenAI</button>
-<details open><summary>Éditer le GLSL</summary><textarea id="source-refine" rows="14" spellcheck="false" aria-label="Code GLSL"></textarea>
-<pre id="errors-refine" role="status"></pre><button id="ai-repair-refine">Réparer avec OpenAI</button></details></section>
-<section class="step-panel" data-panel="4" hidden><h2>Export / Import VXA v1</h2>
-<p class="subtle">GLB indépendant (PBR fallback), package autonome GLB + GLSL + police, ou ZIP de tous les caractères.</p>
-<div class="export-list"><button id="export-material">Exporter matériau autonome</button><button id="export-source">Exporter GLSL</button><button id="export-png" hidden>Exporter PNG 1024²</button><button id="export-glb">Exporter le GLB sélectionné</button>
-<button id="export-glyph">Exporter le package du caractère</button>
-<button id="export-all">Exporter tout l'alphabet (ZIP)</button>
-<button id="import-package">Importer un package VXA</button><input id="package-file" type="file" hidden accept=".zip,.vxa"></div>
+<p class="subtle">Refine the procedural texture.</p>
+<label>Refine with prompt<textarea id="refine-prompt" rows="4" placeholder="Keep the material but add fine golden veins…"></textarea></label>
+<button id="ai-edit">Apply OpenAI variation</button>
+<details open><summary>Edit GLSL</summary><textarea id="source-refine" rows="14" spellcheck="false" aria-label="GLSL code"></textarea>
+<pre id="errors-refine" role="status"></pre><button id="ai-repair-refine">Repair with OpenAI</button></details></section>
+<section class="step-panel" data-panel="4" hidden><h2 id="export-heading">Export</h2>
+<p class="subtle" id="export-description"></p>
+<div class="export-list"><button id="export-material">Export standalone material</button><button id="export-source">Export GLSL</button><button id="export-png" hidden>Export PNG 1024²</button><button id="export-glb">Export selected GLB</button>
+<button id="export-glyph">Export glyph package</button>
+<button id="export-all">Export full alphabet (ZIP)</button>
+<button id="import-package">Import VXA package</button><input id="package-file" type="file" hidden accept=".zip,.vxa"></div>
 <p id="export-status" role="status"></p>
-<a href="./docs/voxen-alphabet-v1.md" target="_blank" rel="noopener">Contrat VXA v1 / importeur Voxen</a></section>
-<div class="toolbar nav-bottom"><button id="prev-step">Précédent</button><button id="next-step">Suivant</button></div>
+<a href="./docs/voxen-alphabet-v1.md" target="_blank" rel="noopener">VXA v1 / Voxen import contract</a></section>
+<div class="toolbar nav-bottom"><button id="prev-step">Previous</button><button id="next-step">Next</button></div>
 <p id="ai-status" role="status"></p></section>
 <section class="preview" id="preview"><div class="preview-header"><strong id="selected-title">A · U0041</strong>
-<div class="toolbar"><button id="pause">Lecture</button><button id="reset-camera">Réinitialiser la vue</button></div></div>
-<canvas id="canvas" aria-label="Prévisualisation 3D WebGL2 interactive"></canvas>
-<div class="preview-foot"><span>Rotation : glisser · zoom : molette / pincement</span><span>WebGL2 · Temps réel</span></div>
+<div class="toolbar"><button id="pause">Play</button><button id="reset-camera">Reset view</button></div></div>
+<canvas id="canvas" aria-label="Interactive WebGL2 3D preview"></canvas>
+<div class="toolbar"><label class="check"><input id="lighting" type="checkbox" checked> Preview lighting</label><label>Ambient light <input id="ambient" type="range" min="0" max="2" step=".05" value="1.15"></label></div><div class="preview-foot"><span>Rotate: drag · zoom: wheel / pinch</span><span>WebGL2 · Real time</span></div>
 <h2 class="grid-title">Alphabet <span id="grid-count">62</span></h2>
-<div id="glyph-grid" class="glyph-grid" aria-label="Sélectionner un caractère"></div></section></main>
-<script type="module" src="./src/main.js?v=alpha2"></script></body></html>
+<div id="glyph-grid" class="glyph-grid" aria-label="Select a glyph"></div></section></main>
+<script type="module" src="./src/main.js?v=alpha3"></script></body></html>

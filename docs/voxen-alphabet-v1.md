@@ -53,3 +53,5 @@ Voxen importer roadmap: read manifest; create one scene object per GLB; preserve
 local transform, collision/animation state and persistence as ordinary voxen;
 translate/compile the single material function into its native rendering pipeline.
 No existing Voxen import support is implied by this format specification.
+
+The editable base color is supplied through uPrimary (settings.baseColor). Preview lighting is not part of the exported material.

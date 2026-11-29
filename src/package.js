@@ -30,7 +30,7 @@ export async function exportPackage({glyphs,geometryFor,settings,fontData,source
     speed:settings.speed,scale:settings.scale,
     palette:settings.palette,style:settings.style,
     faceColors:{front:settings.front,back:settings.back,side:settings.side},
-    uniforms:{uPrimary:settings.front,uSecondary:settings.side,uScale:settings.scale}
+    uniforms:{uPrimary:settings.baseColor||settings.front,uSecondary:settings.side,uScale:settings.scale}
   },null,2));
   if(fontFile)zip.file(fontFile,fontData.bytes);
   for(let i=0;i<glyphs.length;i++){

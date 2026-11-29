@@ -2,11 +2,11 @@
 export const BASE_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 export const EXTRA_GLYPHS = 'ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸÆŒàâäçéèêëîïôöùûüÿæœ';
 export const PUNCTUATION = '!?.,:;()[]{}+-=*/&@#%€$\'"';
-export const NEUTRAL_MATERIAL = 'vec4 material(vec3 position, vec2 uv, float time) {\n  return vec4(vec3(0.74), 1.0);\n}';
+export const NEUTRAL_MATERIAL = 'vec4 material(vec3 position, vec2 uv, float time) {\n  return vec4(uPrimary, 1.0);\n}';
 export const DEFAULT_SETTINGS = Object.freeze({
   family:'Roboto', weight:'400', italic:false, extras:false, punctuation:false,
   extrusion:'Flat', depth:.24, bevel:.04, radius:.06, segments:8, twist:90,
-  palette:'Neutral', style:'Neutral', scale:1, animation:'None', speed:1,
+  baseColor:'#bcbcbc', palette:'Neutral', style:'Neutral', scale:1, animation:'None', speed:1,
   front:'#bcbcbc', back:'#888888', side:'#777777'
 });
 export function characters(extras=false, punctuation=false, custom='') {

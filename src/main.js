@@ -8,6 +8,9 @@ const builtin = { 'Cosmic Vortex': DEFAULT_SHADER, 'Plasma': PLASMA_SHADER };
 let saved;
 try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); if (!saved || Array.isArray(saved) || typeof saved !== 'object') saved = {}; }
 catch { saved = {}; }
+const MATERIAL_NEUTRAL = 'vec4 material(vec3 position, vec2 uv, float time){return vec4(vec3(0.18),1.0);}';
+const isMaterial = code => /\bvec4\s+material\s*\(/.test(code);
+function materialFragment(code){return 'precision highp float;\nuniform vec2 iResolution;\nuniform float iTime;\nout vec4 fragColor;\n'+code+'\nvoid main(){vec2 uv=gl_FragCoord.xy/iResolution;fragColor=material(vec3(uv,0.),uv,iTime);}';}
 const NEUTRAL = 'precision highp float;\nuniform vec2 iResolution;\nuniform float iTime;\nout vec4 fragColor;\nvoid main(){fragColor=vec4(vec3(0.18),1.0);}';
 builtin['Untitled']=NEUTRAL;
 let name = 'Untitled';
@@ -22,12 +25,14 @@ function options() {
 function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (error) { alert('Local storage unavailable: ' + error.message); } }
 options();
 $('presets').onchange = event => { name = event.target.value; source.value = saved[name] ?? builtin[name]; compile(); };
-$('new').onclick = () => { name = 'Untitled'; source.value = NEUTRAL; options(); compile(); };
+$('new').onclick = () => { name = 'Untitled'; source.value = $('mode').value==='Texture'?MATERIAL_NEUTRAL:NEUTRAL; options(); compile(); };
 $('save').onclick = () => { const choice = prompt('Shader name', name); if (!choice?.trim()) return; name = choice.trim(); saved[name] = source.value; persist(); options(); };
 $('export').onclick = () => {
-  const payload = JSON.stringify({ format:'voxen-studio/v1', name, target:'fragment-webgl2', source:source.value }, null, 2);
+  const material=$('mode').value==='Texture';
+  if(material && (!isMaterial(source.value)||/\bvoid\s+main\s*\(/.test(source.value)||errors.textContent)){errors.textContent='Compile a portable material function before exporting VXMAT.';showStep(3);return;}
+  const payload=JSON.stringify(material?{format:'voxen-material',version:1,name,domain:'surface',language:'glsl',projection:'uv',animated:$('animation').value!=='None',seamless:$('seamless').checked,parameters:{scale:1,speed,roughness:.5,metallic:0},source:source.value}:{format:'voxen-studio/v1',name,target:'fragment-webgl2',source:source.value},null,2);
   const url = URL.createObjectURL(new Blob([payload], {type:'application/json'}));
-  const link = document.createElement('a'); link.href = url; link.download = name.toLowerCase().replace(/[^a-z0-9-]+/g,'-') + '.json'; link.click();
+  const link = document.createElement('a'); link.href = url; link.download = name.toLowerCase().replace(/[^a-z0-9-]+/g,'-') + (material?'.vxmat':'.json'); link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 $('import').onclick = () => $('file').click();
@@ -35,8 +40,9 @@ $('file').onchange = async event => {
   const file = event.target.files?.[0]; if (!file) return;
   try {
     const text = await file.text();
-    const data = file.name.endsWith('.json') ? JSON.parse(text) : { name:file.name.replace(/\.[^.]+$/,''), source:text };
+    const data = /\.(json|vxmat)$/i.test(file.name) ? JSON.parse(text) : { name:file.name.replace(/\.[^.]+$/,''), source:text };
     if (typeof data.source !== 'string') throw Error('Missing shader source');
+    if(data.format==='voxen-material'){if(data.version!==1||!isMaterial(data.source))throw Error('Unsupported VXMAT');$('mode').value='Texture';configure();$('animation').value=data.animated?'Dynamic':'None';$('animation').onchange();$('seamless').checked=!!data.seamless;}
     name = String(data.name || file.name); source.value = data.source; compile(); options();
   } catch (error) { errors.textContent = String(error); }
   event.target.value = '';
@@ -68,7 +74,7 @@ function compile() {
   if (!gl) return;
   let vertex, fragment, candidate;
   try {
-    const content = source.value.replace(/^\s*#version\s+300\s+es\s*\n/, '');
+    const content = (isMaterial(source.value)?materialFragment(source.value):source.value).replace(/^\s*#version\s+300\s+es\s*\n/, '');
     vertex = makeShader(gl.VERTEX_SHADER, '#version 300 es\nin vec2 aPosition; void main(){gl_Position=vec4(aPosition,0.,1.);}');
     fragment = makeShader(gl.FRAGMENT_SHADER, '#version 300 es\n' + content);
     candidate = gl.createProgram(); gl.attachShader(candidate, vertex); gl.attachShader(candidate, fragment); gl.linkProgram(candidate);
@@ -94,11 +100,11 @@ let step=0;
 function showStep(n){step=Math.max(0,Math.min(4,n));document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=Number(p.dataset.panel)!==step);document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.step)===step?'step':'false'));$('prev-step').disabled=step===0;$('next-step').disabled=step===4;}
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.step)));
 $('prev-step').onclick=()=>showStep(step-1);$('next-step').onclick=()=>showStep(step+1);showStep(0);
-function configure(){const texture=$('mode').value==='Texture';const projections=texture?['UV']:['360°','Plane','MR surface'];const kinds=texture?['Procedural','Organic','Geometric']:['Procedural','Fractal','Raymarching','Gradient'];for(const [id,values] of [['projection',projections],['kind',kinds]]){$(id).replaceChildren(...values.map(v=>new Option(v,v)));}$('seamless-label').hidden=!texture;$('reference-panel').hidden=!texture;}
-$('mode').onchange=configure;configure();
+function configure(){const texture=$('mode').value==='Texture';const projections=texture?['UV']:['360°','Plane','MR surface'];const kinds=texture?['Procedural','Organic','Geometric']:['Procedural','Fractal','Raymarching','Gradient'];for(const [id,values] of [['projection',projections],['kind',kinds]]){$(id).replaceChildren(...values.map(v=>new Option(v,v)));}$('export').textContent=texture?'Export VXMAT':'Export Voxen JSON';$('seamless-label').hidden=!texture;$('reference-panel').hidden=!texture;}
+$('mode').onchange=()=>{configure();if($('mode').value==='Texture'&&!isMaterial(source.value))source.value=MATERIAL_NEUTRAL;else if($('mode').value==='Background'&&isMaterial(source.value))source.value=NEUTRAL;compile();};configure();
 $('animation').onchange=()=>{paused=$('animation').value==='None';elapsed=0;$('pause').textContent=paused?'Resume':'Pause';};
 function configuration(){return Object.fromEntries(['mode','projection','kind','palette','style','animation'].map(id=>[id,$(id).value]).concat([['seamless',$('mode').value==='Texture'&&$('seamless').checked]]));}
-$('export-glsl').onclick=()=>{const url=URL.createObjectURL(new Blob(['#version 300 es\n'+source.value.replace(/^\s*#version[^\n]*\n/, '')],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name+'.glsl';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('export-glsl').onclick=()=>{const url=URL.createObjectURL(new Blob(['#version 300 es\n'+(isMaterial(source.value)?materialFragment(source.value):source.value).replace(/^\s*#version[^\n]*\n/, '')],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=name+'.glsl';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 initAI({source,errors,compile,configuration,onSuccess:()=>showStep(3)});
 function frame(now) {
   if (!gl) return;

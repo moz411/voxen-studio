@@ -1,40 +1,42 @@
-# Shaders
+# ShaderLab Alphabet Studio
 
-Lightweight, local-first GLSL shader playground for Voxen / Meta Quest 3 experimentation.
+Frontend-only editor to create artistic 2D/3D alphabets for Voxen / Meta Quest 3.
 
-**Live application:** https://mylab33.github.io/shaders/
+Live: https://mylab33.github.io/shaders/
 
-## MVP
-- Live WebGL2 fragment preview (GLSL ES 3.0)
-- Editable shader source and compiler diagnostics
-- Built-in vortex and plasma presets
-- Local browser persistence and JSON import/export
-- No login, API server, database or dependencies
+## Workflow
 
-## AI assistant (BYOK)
-Enter your own OpenAI API key and prompt. Requests go directly to the OpenAI Responses API from your browser. The key is not persisted by the application; browser JavaScript can access it, so use a dedicated restricted key and revoke it after use if needed. API billing is separate from ChatGPT subscriptions. Generate, modify or repair shaders. No backend is required; browser CORS and API access must permit requests.
+Alphabet → Texture → Extrusion → Refine → Export. Always includes A–Z, a–z
+and 0–9. Optional accents, punctuation and custom Unicode characters.
+Font outlines are parsed from TTF / OTF / WOFF via OpenType and extruded
+using Three.js. Built-in Roboto/Inter fonts are loaded from CDN.
 
-## Run
+Texture generation uses OpenAI BYOK directly in the browser (no backend);
+a reference image can be supplied. A shared portable GLSL material function
+is compiled with WebGL2. No effects or animation by default.
 
-Open via a static HTTP server (ES modules require HTTP; opening file:// directly may fail):
+The preview uses OrbitControls; characters are selected in an alphabet grid.
+Extrusion modes: Flat, Linear, Bevel, Inflated, Twist and Outline.
+Independent GLB export has PBR fallback materials. The VXA ZIP package includes
+the GLB, shader, parameters, and font file. Import VXA to resume editing.
+See the VXA v1 specification in docs/voxen-alphabet-v1.md.
 
-```sh
-python3 -m http.server 8080
-# http://localhost:8080
-```
+## Develop and test
 
-Or run as a container:
+    python3 -m http.server 8080
+    npm test
+    npm run check
+    docker build -t shaderlab .
+    docker run --rm -p 8080:80 shaderlab
 
-```sh
-docker build -t voxen-studio .
-docker run --rm -p 8080:80 voxen-studio
-```
+Existing GitHub Actions builds and publishes an OCI image and also runs
+Node tests and JavaScript static syntax checks.
 
-## Planned
+## Limitations
 
-- AI agent/MCP bridge: shader generation, render capture, validation, feedback loop
-- WebGPU and Vulkan/SPIR-V adaptation
-- Uniform inspector, texture inputs and panorama preview
-- Voxen-specific shader bundle export
-
-MCP is **not connected yet**. Browser WebGL2 shader compilation does not ensure Vulkan compatibility.
+Three.js, OpenType and JSZip load from public CDNs at runtime; the first
+load needs connectivity. The user's OpenAI key is exposed to browser
+JavaScript, so use a restricted key. CORS policies apply.
+GLB exports a standard PBR fallback; portable GLSL resides in the VXA ZIP
+package, not a glTF extension. The native Voxen importer is future work.
+GLSL ES 3.0 WebGL2 is not directly equivalent to Vulkan GLSL.

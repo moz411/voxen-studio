@@ -5,7 +5,7 @@
 <title>ShaderLab · Material Studio</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=alpha4">
+<link rel="stylesheet" href="./style.css?v=alpha5">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.181.2/build/three.module.js",
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.181.2/examples/jsm/",
@@ -14,7 +14,7 @@
 </script>
 </head><body>
 <header><strong>◈ ShaderLab</strong><span>Material Studio · Voxen / Quest 3</span>
-<div class="grow"></div><span id="status" role="status">Initializing…</span>
+<div class="grow"></div><select id="sessions" aria-label="Saved sessions"><option value="">Saved sessions</option></select><input id="session-name" aria-label="Session name" placeholder="Session name"><button id="new-session">New session</button><button id="delete-session">Delete session</button><span id="status" role="status">Initializing…</span>
 <button id="key-connect" type="button">OpenAI</button><button id="install-app" hidden>Install</button></header>
 <dialog id="key-dialog" aria-labelledby="key-title"><form id="key-form" method="dialog">
 <h2 id="key-title">Connect OpenAI</h2><p>A personal API key is required to generate GLSL with OpenAI. You can continue without AI.</p>
@@ -24,8 +24,7 @@
 <small>Key sent directly to the API from your browser, without a backend. Use a restricted key.</small>
 <div class="toolbar"><button type="submit">Connect</button><button type="button" id="key-skip">Continue without AI</button></div><p id="key-message" role="status"></p></form></dialog>
 <main><section class="editor">
-<div class="toolbar"><label>Creation <select id="creation-mode"><option value="texture">Texture</option><option value="alphabet">Alphabet</option></select></label></div><nav id="steps" aria-label="Creation"><button data-step="0">1 · Alphabet</button><button data-step="1">2 · Texture</button>
-<button data-step="2">3 · Extrusion</button><button data-step="3">4 · Refine</button><button data-step="4">5 · Export</button></nav>
+<nav id="steps" aria-label="Creation"><button data-step="1">1 · Texture</button><button data-step="3">2 · Refine</button><button data-step="0">3 · Alphabet</button><button data-step="2">4 · Extrusion</button><button data-step="4">5 · Export</button></nav>
 <section class="step-panel" data-panel="0"><h2>Full alphabet <span id="glyph-count">62 glyphs</span></h2>
 <label>Font <select id="font-family"></select></label>
 <label>Import font TTF / OTF / WOFF<input id="font-upload" type="file" accept=".ttf,.otf,.woff,font/ttf,font/otf"></label>
@@ -71,10 +70,7 @@
 <pre id="errors-refine" role="status"></pre><button id="ai-repair-refine">Repair with OpenAI</button></details></section>
 <section class="step-panel" data-panel="4" hidden><h2 id="export-heading">Export</h2>
 <p class="subtle" id="export-description"></p>
-<div class="export-list"><button id="export-material">Export standalone material</button><button id="export-source">Export GLSL</button><button id="export-png" hidden>Export PNG 1024²</button><button id="export-glb">Export selected GLB</button>
-<button id="export-glyph">Export glyph package</button>
-<button id="export-all">Export full alphabet (ZIP)</button>
-<button id="import-package">Import VXA package</button><input id="package-file" type="file" hidden accept=".zip,.vxa"></div>
+<div class="export-list"><button id="export-all">Export Full (ZIP)</button></div>
 <p id="export-status" role="status"></p>
 <a href="./docs/voxen-alphabet-v1.md" target="_blank" rel="noopener">VXA v1 / Voxen import contract</a></section>
 <div class="toolbar nav-bottom"><button id="prev-step">Previous</button><button id="next-step">Next</button></div>
@@ -85,4 +81,4 @@
 <div class="toolbar"><label class="check"><input id="lighting" type="checkbox" checked> Preview lighting</label><label>Ambient light <input id="ambient" type="range" min="0" max="2" step=".05" value="1.15"></label></div><div class="preview-foot"><span>Rotate: drag · zoom: wheel / pinch</span><span>WebGL2 · Real time</span></div>
 <h2 class="grid-title">Alphabet <span id="grid-count">62</span></h2>
 <div id="glyph-grid" class="glyph-grid" aria-label="Select a glyph"></div></section></main>
-<script type="module" src="./src/main.js?v=alpha4"></script></body></html>
+<script type="module" src="./src/main.js?v=alpha5"></script></body></html>

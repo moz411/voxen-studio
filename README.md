@@ -43,3 +43,6 @@ GLSL ES 3.0 WebGL2 is not directly equivalent to Vulkan GLSL.
 
 ## Standalone texture mode
 Choose Texture at the start. Preview on plane, sphere, cube or cylinder. Export GLSL, a 1024px PNG snapshot, or VXMAT v1 ZIP (manifest.json, materials/surface.glsl, materials/parameters.json). Import VXMAT or GLSL in either mode. Seamless is an AI instruction, not a mathematical guarantee.
+
+## Unified sessions
+Texture → Refine → Alphabet → Extrusion → Export Full. Sessions are stored in browser IndexedDB; each page load starts a new session. The full VXA ZIP contains the font, all glyph GLBs, shared GLSL and material parameters. API credentials are not stored in session records.

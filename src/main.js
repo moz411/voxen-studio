@@ -20,16 +20,17 @@ function announce(message,isError=false){
  status.textContent=message;status.style.color=isError?'#ffa5af':'#aaf3d7';
 }
 function showStep(index){
- const flow=creationMode==='texture'?[1,3,4]:[0,1,2,4];
- step=flow.includes(index)?index:flow[0];
+ const flow=[1,3,0,2,4];step=flow.includes(index)?index:1;
  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=Number(p.dataset.panel)!==step);
  document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.step)===step?'step':'false'));
- $('prev-step').disabled=step===flow[0];$('next-step').disabled=step===4;
+ $('prev-step').disabled=step===1;$('next-step').disabled=step===4;
+ const mode=[1,3].includes(step)?'texture':'alphabet';
+ if(mode!==creationMode||!mesh){creationMode=mode;if(mode==='texture')renderTexture();else{textureGeometry?.dispose();textureGeometry=null;renderSelected();}}
+ $('glyph-grid').hidden=mode==='texture';document.querySelector('.grid-title').hidden=mode==='texture';
 }
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.step)));
-$('prev-step').onclick=()=>showStep(creationMode==='texture'?({3:1,4:3}[step]??1):({1:0,2:1,4:2}[step]??0));
-$('next-step').onclick=()=>showStep(creationMode==='texture'?({1:3,3:4}[step]??4):({0:1,1:2,2:4}[step]??4));
-showStep(0);
+$('prev-step').onclick=()=>showStep(({3:1,0:3,2:0,4:2})[step]??1);
+$('next-step').onclick=()=>showStep(({1:3,3:0,0:2,2:4})[step]??4);
 
 const canvas=$('canvas');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -207,7 +208,7 @@ async function chooseFont(url){
   const data=await loadFont(url);if(ticket!==fontRequest)return;
   fontData=data;loadedPackage=null;
   await installGridFont(data);if(ticket!==fontRequest)return;
-  settings.family=data.name;clearCache();renderSelected();
+  settings.family=data.name;clearCache();renderSelected();scheduleSave();
  }catch(e){announce('Font unavailable : '+e.message,true);}
 }
 const fontSelector=$('font-family');
@@ -221,7 +222,7 @@ $('font-upload').onchange=async e=>{
   ++fontRequest;
   const data=parseFont(await file.arrayBuffer(),file.name);
   fontData=data;settings.family=data.name;fontSelector.value='__import__';loadedPackage=null;
-  await installGridFont(data);clearCache();renderSelected();
+  await installGridFont(data);clearCache();renderSelected();scheduleSave();
  }catch(error){announce(error.message,true);}
  e.target.value='';
 };
@@ -272,46 +273,18 @@ function rememberShader(code){if(code!==activeSource){try{checkShader(code);shad
 undo.onclick=()=>{if(!shaderHistory.length||document.querySelector('[aria-busy=true]'))return;source.value=shaderHistory.pop();compile();undo.disabled=!shaderHistory.length;};
 initAI({source,errors,compile,onBeforeChange:rememberShader,configuration:()=>({...settings,mode:creationMode,seamless:$('seamless').checked,previewShape:$('texture-shape').value,
  fontName:fontData?.name,characters:glyphs.length,referenceUsed:Boolean($('reference-preview').src)}),
- onSuccess:()=>{sourceRefine.value=source.value;if(creationMode==='texture')showStep(3);}});
-async function doExport(type){
- const button=$(type);button.disabled=true;
- const progress=$('export-status');
+ onSuccess:()=>{sourceRefine.value=source.value;showStep(3);scheduleSave();}});
+async function doExport(){
+ const button=$('export-all'),progress=$('export-status');button.disabled=true;
  try{
-  if(!fontData)throw Error('Load a font first');
-  if(source.value!==activeSource||errors.textContent)throw Error('Fix GLSL before exporting.');
-  readControls();
-  const set=type==='export-all'?glyphs:[selected];
-  if(type==='export-glb'){
-   download(new Blob([await glbForGeometry(geometryFor(selected),selected,settings)],
-     {type:'model/gltf-binary'}),glyphId(selected)+'.glb');
-  }else{
-   await exportPackage({glyphs:set,geometryFor,settings,fontData,source:activeSource,
-     full:type==='export-all',onProgress:(done,total)=>{progress.textContent='GLB '+done+'/'+total;}});
-  }
-  progress.textContent='Export complete · '+set.length+' glyph(s).';
- }catch(e){progress.textContent='Export error : '+e.message;console.error(e);}
- finally{button.disabled=false;}
+ if(!fontData)throw Error('Load a font first');
+ if(source.value!==activeSource||errors.textContent)throw Error('Fix GLSL before exporting.');
+ readControls();const snapshot={...settings,seamless:$('seamless').checked};
+ await exportPackage({glyphs:[...glyphs],geometryFor,settings:snapshot,fontData,source:activeSource,full:true,onProgress:(done,total)=>{button.textContent='Exporting… '+done+'/'+total;}});
+ progress.textContent='Full package exported · '+glyphs.length+' glyphs.';
+ }catch(e){progress.textContent='Export error: '+e.message;}finally{button.disabled=false;button.textContent='Export Full (ZIP)';}
 }
-for(const id of ['export-glb','export-glyph','export-all'])$(id).onclick=()=>doExport(id);
-$('import-package').onclick=()=>$('package-file').click();
-$('package-file').onchange=async e=>{
- const file=e.target.files?.[0];if(!file)return;
- try{
-  const result=await importPackage(file);
-  loadedPackage=result;settings={...DEFAULT_SETTINGS,...result.manifest.settings};
-  glyphs=result.manifest.glyphs.map(g=>g.character);selected=glyphs[0]||'A';
-  if(result.font){
-   fontData=parseFont(result.font,result.manifest.font?.name||'Imported font');
-   fontSelector.value='__import__';await installGridFont(fontData);
-  }else{
-   throw Error('Package has no source font: parametric editing unavailable.');
-  }
-  source.value=result.source;sourceRefine.value=result.source;compile();
-  writeControls();clearCache();renderGrid();renderSelected();showStep(2);
-  $('export-status').textContent='VXA package imported : '+glyphs.length+' glyph(s).';
- }catch(error){$('export-status').textContent='Import failed : '+error.message;}
- e.target.value='';
-};
+$('export-all').onclick=doExport;
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
  e.preventDefault();deferredInstall=e;$('install-app').hidden=false;
@@ -327,32 +300,11 @@ function renderTexture(){
  mesh=new THREE.Mesh(textureGeometry,activeMaterials[0]);scene.add(mesh);
  $('selected-title').textContent='Texture · '+shape;
 }
-function setMode(mode){
- creationMode=mode;$('creation-mode').value=mode;
- const texture=mode==='texture';
- for(const b of document.querySelectorAll('[data-step]'))b.hidden=texture?[0,2].includes(Number(b.dataset.step)):Number(b.dataset.step)===3;
- for(const id of ['export-glb','export-glyph','export-all','import-package','glyph-grid'])$(id).hidden=texture;
- document.querySelector('.grid-title').hidden=texture;
- $('texture-options').hidden=!texture;$('texture-editor').hidden=!texture;$('export-png').hidden=!texture;
- $('export-material').hidden=!texture;$('export-source').hidden=!texture;
- $('material-heading').textContent=texture?'Texture':'Apply material';
- $('export-heading').textContent=texture?'Export texture':'Export / Import VXA';
- $('export-description').textContent=texture?'Export GLSL, PNG or reusable VXMAT.':'Export individual GLB / VXA or full alphabet.';
- const labels=texture?{1:'1 · Texture',3:'2 · Refine',4:'3 · Export'}:{0:'1 · Alphabet',1:'2 · Material',2:'3 · Extrusion',4:'4 · Export'};
- for(const button of document.querySelectorAll('[data-step]'))if(labels[button.dataset.step])button.textContent=labels[button.dataset.step];
- if(texture){renderTexture();showStep(1);}else{textureGeometry?.dispose();textureGeometry=null;renderSelected();showStep(0);}
-}
-$('creation-mode').onchange=e=>setMode(e.target.value);
+
 $('texture-shape').onchange=renderTexture;
 function materialParameters(){readControls();return {baseColor:settings.baseColor,palette:settings.palette,style:settings.style,scale:settings.scale,animation:settings.animation,speed:settings.speed,front:settings.front,back:settings.back,side:settings.side,seamless:$('seamless').checked};}
 function validSource(){if(source.value!==activeSource||errors.textContent)throw Error('Fix GLSL before exporting.');return activeSource;}
 async function materialAction(fn){try{await fn();$('export-status').textContent='Operation complete.';}catch(e){$('export-status').textContent=e.message;announce(e.message,true);}}
-$('export-source').onclick=()=>materialAction(()=>download(new Blob([validSource()],{type:'text/plain'}),'surface.glsl'));
-$('export-material').onclick=()=>materialAction(async()=>{
- const zip=new JSZip();zip.file('manifest.json',JSON.stringify({format:'vxmat',version:1,source:'materials/surface.glsl',parameters:'materials/parameters.json'}));
- zip.file('materials/surface.glsl',validSource());zip.file('materials/parameters.json',JSON.stringify(materialParameters(),null,2));
- download(await zip.generateAsync({type:'blob'}),'material.vxmat');
-});
 $('material-file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  await materialAction(async()=>{
@@ -364,15 +316,54 @@ $('material-file').onchange=async e=>{
  code=await zip.file('materials/surface.glsl').async('string');params=JSON.parse(await zip.file('materials/parameters.json').async('string'));}
  checkShader(code);
  for(const key of ['baseColor','palette','style','scale','animation','speed','front','back','side'])if(typeof params[key]===typeof settings[key])settings[key]=params[key];
- $('seamless').checked=params.seamless===true;writeControls();source.value=code;compile();updateUniforms();showStep(creationMode==='texture'?3:2);
+ $('seamless').checked=params.seamless===true;writeControls();source.value=code;compile();updateUniforms();showStep(3);scheduleSave();
  });e.target.value='';
 };
-$('export-png').onclick=()=>materialAction(async()=>{
- validSource();const target=new THREE.WebGLRenderTarget(1024,1024);const s=new THREE.Scene(),g=new THREE.PlaneGeometry(2,2),c=new THREE.OrthographicCamera(-1,1,1,-1,.01,10);c.position.z=2;s.add(new THREE.Mesh(g,activeMaterials[0]));
- const bytes=new Uint8Array(1024*1024*4);const lighting=activeMaterials[0].uniforms.uLighting;const saved=lighting.value;lighting.value=0;try{renderer.setRenderTarget(target);renderer.render(s,c);renderer.readRenderTargetPixels(target,0,0,1024,1024,bytes);}finally{lighting.value=saved;renderer.setRenderTarget(null);target.dispose();g.dispose();}
- const out=document.createElement('canvas');out.width=out.height=1024;const ctx=out.getContext('2d'),data=ctx.createImageData(1024,1024);
- for(let y=0;y<1024;y++)data.data.set(bytes.subarray(y*4096,(y+1)*4096),(1023-y)*4096);
- ctx.putImageData(data,0,0);const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG unavailable');download(blob,'texture.png');
-});
 for(const id of ['lighting','ambient'])$(id).oninput=()=>{for(const mat of activeMaterials){mat.uniforms.uAmbient.value=Number($('ambient').value);mat.uniforms.uLighting.value=$('lighting').checked?1:0;}};
-writeControls();renderGrid();setMode('texture');chooseFont(FONT_OPTIONS[0][1]);
+
+
+$('texture-options').hidden=false;$('texture-editor').hidden=false;
+$('export-heading').textContent='Export Full';
+$('export-description').textContent='Complete ZIP: all glyph GLBs, shared GLSL material, parameters, source font and manifest.';
+const dbPromise=new Promise((resolve,reject)=>{const r=indexedDB.open('shaderlab-sessions',1);r.onupgradeneeded=()=>r.result.createObjectStore('sessions',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+let sessionId=crypto.randomUUID(),restoring=false,saving=false,saveAgain=false,saveTimer;
+const sessionFields=['custom-chars','texture-shape','seamless','ai-prompt','refine-prompt','lighting','ambient','ai-model','ai-effort'];
+function dbOp(mode,fn){return dbPromise.then(db=>new Promise((resolve,reject)=>{const tx=db.transaction('sessions',mode),r=fn(tx.objectStore('sessions'));tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error); }));}
+async function refreshSessions(){
+ const rows=await dbOp('readonly',s=>s.getAll());rows.sort((a,b)=>b.updated-a.updated);
+ const list=$('sessions');list.replaceChildren(new Option('Saved sessions',''));
+ for(const r of rows)list.add(new Option(r.name+' · '+new Date(r.updated).toLocaleString(),r.id));
+ list.value=sessionId;
+}
+function snapshot(){
+ readControls();return {id:sessionId,name:$('session-name').value.trim()||'Untitled session',updated:Date.now(),settings:{...settings},source:activeSource,history:[...shaderHistory],glyphs:[...glyphs],selected,step,font:fontData?{bytes:fontData.bytes,name:fontData.name}:null,fields:Object.fromEntries(sessionFields.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))};
+}
+async function saveSession(){
+ if(restoring)return;if(saving){saveAgain=true;return;}
+ saving=true;try{await dbOp('readwrite',s=>s.put(snapshot()));await refreshSessions();}catch(e){announce('Local save failed: '+e.message,true);}finally{saving=false;if(saveAgain){saveAgain=false;saveSession();}}
+}
+function scheduleSave(){if(restoring)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveSession,350);}
+async function waitSave(){clearTimeout(saveTimer);while(saving)await new Promise(r=>setTimeout(r,30));await saveSession();while(saving)await new Promise(r=>setTimeout(r,30));}
+async function switchSession(id){
+ if(restoring||document.querySelector('[aria-busy=true]')||$('export-all').disabled)return;
+ await waitSave();restoring=true;
+ try{
+ const record=id?await dbOp('readonly',s=>s.get(id)):null;if(id&&!record)throw Error('Session not found');
+ ++fontRequest;sessionId=record?.id||crypto.randomUUID();$('session-name').value=record?.name||'Session '+new Date().toLocaleString();
+ settings={...DEFAULT_SETTINGS,...record?.settings};glyphs=record?.glyphs||characters();selected=record?.selected||'A';
+ shaderHistory.splice(0,shaderHistory.length,...(record?.history||[]));undo.disabled=!shaderHistory.length;
+ const defaults={'custom-chars':'','texture-shape':'Plane',seamless:false,'ai-prompt':'','refine-prompt':'',lighting:true,ambient:'1.15','ai-model':'gpt-5.1','ai-effort':'medium'};
+ for(const key of sessionFields){const el=$(key),value=record?.fields?.[key]??defaults[key];if(el.type==='checkbox')el.checked=value;else el.value=value;}
+ $('reference-clear').click();fontData=null;clearCache();writeControls();
+ if(record?.font){fontData=parseFont(record.font.bytes,record.font.name);fontSelector.value='__import__';await installGridFont(fontData);}
+ else{fontSelector.value=FONT_OPTIONS[0][1];await chooseFont(fontSelector.value);}
+ source.value=record?.source||NEUTRAL_MATERIAL;compile();clock=0;playing=settings.animation!=='None';$('pause').textContent=playing?'Pause':'Play';
+ renderGrid();showStep(record?.step??1);if(creationMode==='texture')renderTexture();else renderSelected();
+ }catch(e){announce('Session load failed: '+e.message,true);}finally{restoring=false;await saveSession();}
+}
+$('sessions').onchange=e=>{const id=e.target.value;if(id&&id!==sessionId)switchSession(id);};
+$('new-session').onclick=()=>switchSession(null);
+$('delete-session').onclick=async()=>{if(restoring||document.querySelector('[aria-busy=true]')||$('export-all').disabled)return;if(!confirm('Delete this local session?'))return;clearTimeout(saveTimer);while(saving)await new Promise(r=>setTimeout(r,30));await dbOp('readwrite',s=>s.delete(sessionId));sessionId=crypto.randomUUID();await switchSession(null);};
+document.addEventListener('input',e=>{if(e.target.id!=='key-password')scheduleSave();});
+document.addEventListener('change',scheduleSave);document.addEventListener('click',e=>{if(e.target.closest('[data-step],#prev-step,#next-step,#glyph-grid,#undo-refine'))scheduleSave();});
+writeControls();renderGrid();$('session-name').value='Session '+new Date().toLocaleString();showStep(1);chooseFont(FONT_OPTIONS[0][1]).then(saveSession);refreshSessions().catch(e=>announce('Local storage unavailable: '+e.message,true));

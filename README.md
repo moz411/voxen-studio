@@ -46,3 +46,5 @@ Choose Texture at the start. Preview on plane, sphere, cube or cylinder. Export 
 
 ## Unified sessions
 Texture → Refine → Alphabet → Extrusion → Export Full. Sessions are stored in browser IndexedDB; each page load starts a new session. The full VXA ZIP contains the font, all glyph GLBs, shared GLSL and material parameters. API credentials are not stored in session records.
+
+External shader import supports single-pass GLSL main() and Shadertoy mainImage() via UV coordinates and virtual 1024×1024 resolution. Mouse inputs are zero. External textures, multipass feedback and unsupported uniforms are rejected.

@@ -1,3 +1,4 @@
+import {convertShader} from './import-shader.js';
 
 import JSZip from 'jszip';
 import * as THREE from 'three';
@@ -304,20 +305,24 @@ function renderTexture(){
 $('texture-shape').onchange=renderTexture;
 function materialParameters(){readControls();return {baseColor:settings.baseColor,palette:settings.palette,style:settings.style,scale:settings.scale,animation:settings.animation,speed:settings.speed,front:settings.front,back:settings.back,side:settings.side,seamless:$('seamless').checked};}
 function validSource(){if(source.value!==activeSource||errors.textContent)throw Error('Fix GLSL before exporting.');return activeSource;}
-async function materialAction(fn){try{await fn();$('export-status').textContent='Operation complete.';}catch(e){$('export-status').textContent=e.message;announce(e.message,true);}}
+async function materialAction(fn){try{await fn();$('export-status').textContent='Operation complete.';}catch(e){$('export-status').textContent=e.message;$('import-status').textContent=e.message;announce(e.message,true);}}
 $('material-file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  await materialAction(async()=>{
  if(file.size>2*1024*1024)throw Error('Material limited to 2 MB.');
  let code,params={};
- if(file.name.endsWith('.glsl'))code=await file.text();
+ if(/\.(glsl|frag|fs|txt)$/i.test(file.name))code=await file.text();
  else{const zip=await JSZip.loadAsync(await file.arrayBuffer());const manifest=JSON.parse(await zip.file('manifest.json').async('string'));
  if(manifest.format!=='vxmat'||manifest.version!==1)throw Error('VXMAT v1 required.');
  code=await zip.file('materials/surface.glsl').async('string');params=JSON.parse(await zip.file('materials/parameters.json').async('string'));}
- checkShader(code);
+ const converted=convertShader(code);code=converted.code;checkShader(code);
  for(const key of ['baseColor','palette','style','scale','animation','speed','front','back','side'])if(typeof params[key]===typeof settings[key])settings[key]=params[key];
  $('seamless').checked=params.seamless===true;writeControls();source.value=code;compile();updateUniforms();showStep(3);scheduleSave();
  });e.target.value='';
+};
+$('import-paste').onclick=async()=>{
+ try{const result=convertShader($('external-source').value);checkShader(result.code);const old=activeSource;source.value=result.code;compile();rememberShader(old);showStep(3);scheduleSave();$('import-status').textContent=result.format+' imported successfully.';}
+ catch(e){$('import-status').textContent=e.message;}
 };
 for(const id of ['lighting','ambient'])$(id).oninput=()=>{for(const mat of activeMaterials){mat.uniforms.uAmbient.value=Number($('ambient').value);mat.uniforms.uLighting.value=$('lighting').checked?1:0;}};
 

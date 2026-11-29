@@ -266,7 +266,11 @@ function frame(now){
  orbit.update();renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-initAI({source,errors,compile,configuration:()=>({...settings,mode:creationMode,seamless:$('seamless').checked,previewShape:$('texture-shape').value,
+const shaderHistory=[];
+const undo=$('undo-refine');
+function rememberShader(code){if(code!==activeSource){try{checkShader(code);shaderHistory.push(code);if(shaderHistory.length>50)shaderHistory.shift();undo.disabled=false;}catch{}}}
+undo.onclick=()=>{if(!shaderHistory.length||document.querySelector('[aria-busy=true]'))return;source.value=shaderHistory.pop();compile();undo.disabled=!shaderHistory.length;};
+initAI({source,errors,compile,onBeforeChange:rememberShader,configuration:()=>({...settings,mode:creationMode,seamless:$('seamless').checked,previewShape:$('texture-shape').value,
  fontName:fontData?.name,characters:glyphs.length,referenceUsed:Boolean($('reference-preview').src)}),
  onSuccess:()=>{sourceRefine.value=source.value;if(creationMode==='texture')showStep(3);}});
 async function doExport(type){

@@ -1,4 +1,5 @@
 
+import JSZip from 'jszip';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {DEFAULT_SETTINGS,NEUTRAL_MATERIAL,characters,glyphId} from './format.js';
@@ -9,6 +10,7 @@ import {initAI} from './ai.js';
 const $=id=>document.getElementById(id);
 const status=$('status'),source=$('source'),sourceRefine=$('source-refine');
 const errors=$('errors'),errorsRefine=$('errors-refine');
+let creationMode='alphabet',textureGeometry=null;
 let settings={...DEFAULT_SETTINGS},glyphs=characters(),selected='A';
 let fontData=null,geometryCache=new Map(),loadedPackage=null,fontRequest=0;
 let activeSource=NEUTRAL_MATERIAL,activeMaterials=[],mesh=null,step=0,playing=false,clock=0,previous=performance.now();
@@ -18,14 +20,15 @@ function announce(message,isError=false){
  status.textContent=message;status.style.color=isError?'#ffa5af':'#aaf3d7';
 }
 function showStep(index){
- step=Math.max(0,Math.min(4,index));
+ const flow=creationMode==='texture'?[1,3,4]:[0,1,2,3,4];
+ step=flow.includes(index)?index:flow[0];
  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=Number(p.dataset.panel)!==step);
  document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.step)===step?'step':'false'));
- $('prev-step').disabled=step===0;$('next-step').disabled=step===4;
+ $('prev-step').disabled=step===flow[0];$('next-step').disabled=step===4;
 }
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>showStep(Number(b.dataset.step)));
-$('prev-step').onclick=()=>showStep(step-1);
-$('next-step').onclick=()=>showStep(step+1);
+$('prev-step').onclick=()=>showStep(creationMode==='texture'?({3:1,4:3}[step]??1):step-1);
+$('next-step').onclick=()=>showStep(creationMode==='texture'?({1:3,3:4}[step]??4):step+1);
 showStep(0);
 
 const canvas=$('canvas');
@@ -91,7 +94,7 @@ function compile(){
    checkShader(source.value);
    const materials=makeMaterials(source.value),old=activeMaterials;
    activeMaterials=materials;activeSource=source.value;
-   if(mesh)mesh.material=materials;
+   if(mesh)mesh.material=creationMode==='texture'?materials[0]:materials;
    old.forEach(m=>m.dispose());
    errors.textContent='';errorsRefine.textContent='';
    sourceRefine.value=source.value;
@@ -165,6 +168,7 @@ function geometryFor(character){
 }
 async function renderSelected(){
  try{
+  if(creationMode==='texture'){renderTexture();return;}
   const geometry=geometryFor(selected),next=new THREE.Mesh(geometry,activeMaterials);
   if(mesh)scene.remove(mesh);
   mesh=next;scene.add(next);
@@ -262,7 +266,7 @@ function frame(now){
  orbit.update();renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-initAI({source,errors,compile,configuration:()=>({...settings,mode:'Texture',
+initAI({source,errors,compile,configuration:()=>({...settings,mode:creationMode,seamless:$('seamless').checked,previewShape:$('texture-shape').value,
  fontName:fontData?.name,characters:glyphs.length,referenceUsed:Boolean($('reference-preview').src)}),
  onSuccess:()=>{sourceRefine.value=source.value;showStep(3);}});
 async function doExport(type){
@@ -310,4 +314,54 @@ window.addEventListener('beforeinstallprompt',e=>{
 });
 $('install-app').onclick=async()=>{if(!deferredInstall)return;await deferredInstall.prompt();deferredInstall=null;$('install-app').hidden=true;};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);
+
+function renderTexture(){
+ if(mesh)scene.remove(mesh);
+ textureGeometry?.dispose();
+ const shape=$('texture-shape').value;
+ textureGeometry=shape==='Sphere'?new THREE.SphereGeometry(.65,48,32):shape==='Cube'?new THREE.BoxGeometry(1,1,1):shape==='Cylinder'?new THREE.CylinderGeometry(.5,.5,1.2,48):new THREE.PlaneGeometry(1.4,1.4);
+ mesh=new THREE.Mesh(textureGeometry,activeMaterials[0]);scene.add(mesh);
+ $('selected-title').textContent='Texture · '+shape;
+}
+function setMode(mode){
+ creationMode=mode;$('creation-mode').value=mode;
+ const texture=mode==='texture';
+ for(const b of document.querySelectorAll('[data-step]'))b.hidden=texture&&[0,2].includes(Number(b.dataset.step));
+ for(const id of ['export-glb','export-glyph','export-all','import-package','glyph-grid'])$(id).hidden=texture;
+ document.querySelector('.grid-title').hidden=texture;
+ $('texture-options').hidden=!texture;$('export-png').hidden=!texture;
+ if(texture){renderTexture();showStep(1);}else{textureGeometry?.dispose();textureGeometry=null;renderSelected();showStep(0);}
+}
+$('creation-mode').onchange=e=>setMode(e.target.value);
+$('texture-shape').onchange=renderTexture;
+function materialParameters(){readControls();return {palette:settings.palette,style:settings.style,scale:settings.scale,animation:settings.animation,speed:settings.speed,front:settings.front,back:settings.back,side:settings.side,seamless:$('seamless').checked};}
+function validSource(){if(source.value!==activeSource||errors.textContent)throw Error('Corrige le GLSL avant export.');return activeSource;}
+async function materialAction(fn){try{await fn();$('export-status').textContent='Opération terminée.';}catch(e){$('export-status').textContent=e.message;announce(e.message,true);}}
+$('export-source').onclick=()=>materialAction(()=>download(new Blob([validSource()],{type:'text/plain'}),'surface.glsl'));
+$('export-material').onclick=()=>materialAction(async()=>{
+ const zip=new JSZip();zip.file('manifest.json',JSON.stringify({format:'vxmat',version:1,source:'materials/surface.glsl',parameters:'materials/parameters.json'}));
+ zip.file('materials/surface.glsl',validSource());zip.file('materials/parameters.json',JSON.stringify(materialParameters(),null,2));
+ download(await zip.generateAsync({type:'blob'}),'material.vxmat');
+});
+$('material-file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ await materialAction(async()=>{
+ if(file.size>2*1024*1024)throw Error('Matériau limité à 2 Mo.');
+ let code,params={};
+ if(file.name.endsWith('.glsl'))code=await file.text();
+ else{const zip=await JSZip.loadAsync(await file.arrayBuffer());const manifest=JSON.parse(await zip.file('manifest.json').async('string'));
+ if(manifest.format!=='vxmat'||manifest.version!==1)throw Error('Format VXMAT v1 requis.');
+ code=await zip.file('materials/surface.glsl').async('string');params=JSON.parse(await zip.file('materials/parameters.json').async('string'));}
+ checkShader(code);
+ for(const key of ['palette','style','scale','animation','speed','front','back','side'])if(typeof params[key]===typeof settings[key])settings[key]=params[key];
+ $('seamless').checked=params.seamless===true;writeControls();source.value=code;compile();updateUniforms();showStep(3);
+ });e.target.value='';
+};
+$('export-png').onclick=()=>materialAction(async()=>{
+ validSource();const target=new THREE.WebGLRenderTarget(1024,1024);const s=new THREE.Scene(),g=new THREE.PlaneGeometry(2,2),c=new THREE.OrthographicCamera(-1,1,1,-1,.01,10);c.position.z=2;s.add(new THREE.Mesh(g,activeMaterials[0]));
+ const bytes=new Uint8Array(1024*1024*4);try{renderer.setRenderTarget(target);renderer.render(s,c);renderer.readRenderTargetPixels(target,0,0,1024,1024,bytes);}finally{renderer.setRenderTarget(null);target.dispose();g.dispose();}
+ const out=document.createElement('canvas');out.width=out.height=1024;const ctx=out.getContext('2d'),data=ctx.createImageData(1024,1024);
+ for(let y=0;y<1024;y++)data.data.set(bytes.subarray(y*4096,(y+1)*4096),(1023-y)*4096);
+ ctx.putImageData(data,0,0);const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG indisponible');download(blob,'texture.png');
+});
 writeControls();renderGrid();chooseFont(FONT_OPTIONS[0][1]);

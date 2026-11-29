@@ -1,5 +1,5 @@
-const CACHE='shaderlab-alpha-v1';
-const SHELL=['./','./index.html','./style.css?v=alpha1','./src/main.js?v=alpha1','./src/ai.js','./src/format.js','./src/geometry.js','./src/package.js','./manifest.webmanifest','./icons/icon.svg','./icons/maskable.svg','./docs/voxen-alphabet-v1.md'];
+const CACHE='shaderlab-alpha-v2';
+const SHELL=['./','./index.html','./style.css?v=alpha2','./src/main.js?v=alpha2','./src/ai.js','./src/format.js','./src/geometry.js','./src/package.js','./manifest.webmanifest','./icons/icon.svg','./icons/maskable.svg','./docs/voxen-alphabet-v1.md'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>(k.startsWith('shaders-')||k.startsWith('shaderlab-'))&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin||!r.url.startsWith(self.registration.scope))return;

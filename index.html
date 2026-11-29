@@ -5,7 +5,7 @@
 <title>ShaderLab · Alphabet Studio</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=alpha1">
+<link rel="stylesheet" href="./style.css?v=alpha2">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.181.2/build/three.module.js",
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.181.2/examples/jsm/",
@@ -24,7 +24,7 @@
 <small>Clé transmise directement à l'API depuis votre navigateur, sans backend. Utilisez une clé restreinte.</small>
 <div class="toolbar"><button type="submit">Connecter</button><button type="button" id="key-skip">Continuer sans IA</button></div><p id="key-message" role="status"></p></form></dialog>
 <main><section class="editor">
-<nav id="steps" aria-label="Création"><button data-step="0">1 · Alphabet</button><button data-step="1">2 · Texture</button>
+<div class="toolbar"><label>Création <select id="creation-mode"><option value="alphabet">Alphabet</option><option value="texture">Texture</option></select></label></div><nav id="steps" aria-label="Création"><button data-step="0">1 · Alphabet</button><button data-step="1">2 · Texture</button>
 <button data-step="2">3 · Extrusion</button><button data-step="3">4 · Refine</button><button data-step="4">5 · Export</button></nav>
 <section class="step-panel" data-panel="0"><h2>Alphabet complet <span id="glyph-count">62 glyphes</span></h2>
 <label>Police <select id="font-family"></select></label>
@@ -35,7 +35,7 @@
 <label class="check"><input id="extra-punctuation" type="checkbox"> Ponctuation</label>
 <label>Caractères supplémentaires <input id="custom-chars" placeholder="ñ ¡ ¿ ß …"></label>
 <p class="subtle">A–Z, a–z, 0–9 : toujours présents. Géométrie issue des contours de la police.</p></section>
-<section class="step-panel" data-panel="1" hidden><h2>Texture commune</h2>
+<section class="step-panel" data-panel="1" hidden><h2>Texture commune</h2><div id="texture-options" hidden><label>Support <select id="texture-shape"><option>Plane</option><option>Sphere</option><option>Cube</option><option>Cylinder</option></select></label><label class="check"><input id="seamless" type="checkbox"> Seamless (demande IA)</label></div><label>Importer un matériau <input id="material-file" type="file" accept=".zip,.vxmat,.glsl"></label>
 <label>Palette <select id="palette"><option>Neutral</option><option>Warm</option><option>Cool</option><option>Monochrome</option><option>Vibrant</option></select></label>
 <label>Style <select id="texture-style"><option>Neutral</option><option>Organic</option><option>Geometric</option><option>Metallic</option><option>Neon</option><option>Stone</option></select></label>
 <label>Échelle UV <input id="texture-scale" type="range" min=".1" max="8" step=".1" value="1"><output id="texture-scale-value">1.0</output></label>
@@ -71,7 +71,7 @@
 <pre id="errors-refine" role="status"></pre><button id="ai-repair-refine">Réparer avec OpenAI</button></details></section>
 <section class="step-panel" data-panel="4" hidden><h2>Export / Import VXA v1</h2>
 <p class="subtle">GLB indépendant (PBR fallback), package autonome GLB + GLSL + police, ou ZIP de tous les caractères.</p>
-<div class="export-list"><button id="export-glb">Exporter le GLB sélectionné</button>
+<div class="export-list"><button id="export-material">Exporter matériau autonome</button><button id="export-source">Exporter GLSL</button><button id="export-png" hidden>Exporter PNG 1024²</button><button id="export-glb">Exporter le GLB sélectionné</button>
 <button id="export-glyph">Exporter le package du caractère</button>
 <button id="export-all">Exporter tout l'alphabet (ZIP)</button>
 <button id="import-package">Importer un package VXA</button><input id="package-file" type="file" hidden accept=".zip,.vxa"></div>
@@ -85,4 +85,4 @@
 <div class="preview-foot"><span>Rotation : glisser · zoom : molette / pincement</span><span>WebGL2 · Temps réel</span></div>
 <h2 class="grid-title">Alphabet <span id="grid-count">62</span></h2>
 <div id="glyph-grid" class="glyph-grid" aria-label="Sélectionner un caractère"></div></section></main>
-<script type="module" src="./src/main.js?v=alpha1"></script></body></html>
+<script type="module" src="./src/main.js?v=alpha2"></script></body></html>

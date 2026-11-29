@@ -40,3 +40,6 @@ JavaScript, so use a restricted key. CORS policies apply.
 GLB exports a standard PBR fallback; portable GLSL resides in the VXA ZIP
 package, not a glTF extension. The native Voxen importer is future work.
 GLSL ES 3.0 WebGL2 is not directly equivalent to Vulkan GLSL.
+
+## Standalone texture mode
+Choose Texture at the start. Preview on plane, sphere, cube or cylinder. Export GLSL, a 1024px PNG snapshot, or VXMAT v1 ZIP (manifest.json, materials/surface.glsl, materials/parameters.json). Import VXMAT or GLSL in either mode. Seamless is an AI instruction, not a mathematical guarantee.

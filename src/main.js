@@ -6,7 +6,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {DEFAULT_SETTINGS,NEUTRAL_MATERIAL,characters,glyphId} from './format.js';
 import {FONT_OPTIONS,loadFont,parseFont,buildGeometry} from './geometry.js';
 import {download,glbForGeometry,exportPackage,importPackage} from './package.js';
-import {initAI} from './ai.js';
+import {initAI} from './ai.js?v=alpha7';
 
 const $=id=>document.getElementById(id);
 const status=$('status'),source=$('source'),sourceRefine=$('source-refine');

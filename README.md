@@ -11,8 +11,9 @@ and 0–9. Optional accents, punctuation and custom Unicode characters.
 Font outlines are parsed from TTF / OTF / WOFF via OpenType and extruded
 using Three.js. Built-in Roboto/Inter fonts are loaded from CDN.
 
-Texture generation uses OpenAI BYOK directly in the browser (no backend);
-a reference image can be supplied. A shared portable GLSL material function
+Texture generation optionally uses your own restricted OpenAI project key
+directly in the browser, with no backend. Preview, import, and export do
+not require a key. A reference image can be supplied. A shared portable GLSL material function
 is compiled with WebGL2. No effects or animation by default.
 
 The preview uses OrbitControls; characters are selected in an alphabet grid.
@@ -36,7 +37,9 @@ Node tests and JavaScript static syntax checks.
 
 Three.js, OpenType and JSZip load from public CDNs at runtime; the first
 load needs connectivity. The user's OpenAI key is exposed to browser
-JavaScript, so use a restricted key. CORS policies apply.
+JavaScript. ShaderLab keeps it only in page memory and no longer reads or
+writes browser-saved credentials. If an older version saved the key, remove
+that entry separately in your browser’s password manager. CORS policies apply.
 GLB exports a standard PBR fallback; portable GLSL resides in the VXA ZIP
 package, not a glTF extension. The native Voxen importer is future work.
 GLSL ES 3.0 WebGL2 is not directly equivalent to Vulkan GLSL.
